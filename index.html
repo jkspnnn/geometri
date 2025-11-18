@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Transformasi Geometri Pro</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh; padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px; margin: 0 auto;
+            background: white; border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; padding: 30px; text-align: center;
+            position: relative; overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: moveGrid 20s linear infinite;
+        }
+
+        @keyframes moveGrid {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .header h1 { font-size: 2.8em; margin-bottom: 10px; position: relative; z-index: 1; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .header p { font-size: 1.2em; opacity: 0.9; position: relative; z-index: 1; }
+
+        .main-content {
+            display: grid; grid-template-columns: 420px 1fr;
+            min-height: 700px;
+        }
+
+        .controls {
+            background: #f8f9fa; padding: 30px;
+            border-right: 2px solid #e0e0e0; overflow-y: auto;
+            max-height: calc(100vh - 200px);
+        }
+
+        .canvas-area { 
+            padding: 20px; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px;
+            background: #fafafa;
+        }
+
+        .canvas-container {
+            position: relative;
+            border: 3px solid #ddd;
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            cursor: grab;
+        }
+
+        .canvas-container:active {
+            cursor: grabbing;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        .canvas-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .zoom-control {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            background: #f0f0f0;
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        .zoom-btn {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .zoom-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 8px rgba(102,126,234,0.3);
+        }
+
+        .zoom-btn:active {
+            transform: scale(0.95);
+        }
+
+        .zoom-level {
+            font-weight: 600;
+            color: #667eea;
+            min-width: 60px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .action-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16,185,129,0.3);
+        }
+
+        .action-btn.secondary {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .action-btn.danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .section { 
+            margin-bottom: 25px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+
+        .section:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .section h3 {
+            color: #667eea; 
+            margin-bottom: 15px; 
+            font-size: 1.2em;
+            border-bottom: 2px solid #667eea; 
+            padding-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-group { margin-bottom: 15px; }
+
+        label { 
+            display: block; 
+            margin-bottom: 5px; 
+            color: #555; 
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%; 
+            padding: 12px; 
+            border: 2px solid #ddd;
+            border-radius: 8px; 
+            font-size: 14px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none; 
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102,126,234,0.1);
+            transform: translateY(-1px);
+        }
+
+        button.primary-btn {
+            width: 100%; 
+            padding: 14px;
+            background: linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+            color: white; 
+            border: none; 
+            border-radius: 10px;
+            font-size: 16px; 
+            font-weight: 600;
+            cursor: pointer; 
+            margin-top: 10px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(102,126,234,0.3);
+        }
+
+        button.primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102,126,234,0.4);
+        }
+
+        button.primary-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            padding: 20px; 
+            border-radius: 12px;
+            margin-top: 20px; 
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-box h4 {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+
+        .result-content {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .points-input { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 10px; 
+        }
+
+        .param-inputs { 
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .param-inputs.active { display: block; }
+
+        .info-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+        }
+
+        .tooltip:hover::after {
+            content: attr(data-tip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 1000;
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 1200px) {
+            .main-content { grid-template-columns: 1fr; }
+            .controls { 
+                border-right: none; 
+                border-bottom: 2px solid #e0e0e0;
+                max-height: none;
+            }
+        }
+
+        .loading {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 18px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        /* ================================
+   📱 RESPONSIVE DESIGN
+   ================================ */
+
+/* Lebar maks 1200px – ubah layout 2 kolom menjadi 1 kolom */
+@media (max-width: 1200px) {
+    .main-content {
+        grid-template-columns: 1fr;
+    }
+
+    .controls {
+        max-height: none;
+        border-right: none;
+        border-bottom: 2px solid #e0e0e0;
+    }
+}
+
+/* Lebar maks 900px – perkecil padding & font */
+@media (max-width: 900px) {
+    body {
+        padding: 10px;
+    }
+
+    .header h1 {
+        font-size: 2.2em;
+    }
+
+    .header p {
+        font-size: 1em;
+    }
+
+    .canvas-controls {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+    }
+
+    .zoom-control {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* Lebar maks 700px – tombol full width */
+@media (max-width: 700px) {
+    .action-btn,
+    .zoom-control,
+    .zoom-btn {
+        width: 100%;
+    }
+
+    .zoom-btn {
+        height: 45px;
+        font-size: 20px;
+    }
+
+    .canvas-controls {
+        width: 100%;
+    }
+}
+
+/* Lebar maks 600px – canvas mengecil rapi */
+@media (max-width: 600px) {
+    .canvas-container {
+        width: 100%;
+        overflow: hidden;
+    }
+
+    canvas {
+        width: 100% !important;
+        height: auto !important;
+    }
+
+    .points-input {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Lebar maks 480px – tampilan HP kecil */
+@media (max-width: 480px) {
+
+    .header h1 {
+        font-size: 1.8em;
+    }
+
+    .header p {
+        font-size: 0.9em;
+    }
+
+    .section h3 {
+        font-size: 1em;
+    }
+
+    label {
+        font-size: 13px;
+    }
+
+    input,
+    select {
+        font-size: 13px;
+        padding: 10px;
+    }
+
+    .result-content {
+        font-size: 13px;
+    }
+
+    footer p {
+        font-size: 13px;
+    }
+}
+
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔄 Kalkulator Transformasi Geometri </h1>
+            <p>Made By Jkspn</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="controls">
+
+                <!-- TITIK INPUT -->
+                <div class="section">
+                    <h3>📍 Titik-titik Awal</h3>
+                    <div class="input-group">
+                        <label>Masukkan titik-titik (pisahkan dengan koma)</label>
+                        <input type="text" id="pointsInput" placeholder="Contoh: (2,3), (4,5), (6,1)" value="(2,3), (5,3), (5,6), (2,6)">
+                        <small style="color: #666; font-size: 12px; margin-top: 5px; display: block;">💡 Tips: Masukkan minimal 3 titik untuk membentuk bangun</small>
+                    </div>
+                </div>
+
+                <!-- PILIH TRANSFORMASI -->
+                <div class="section">
+                    <h3>🔧 Jenis Transformasi</h3>
+                    <div class="input-group">
+                        <select id="transformType">
+                            <option value="">-- Pilih Transformasi --</option>
+
+                            <optgroup label="✨ Refleksi (Pencerminan)">
+                                <option value="reflectX">Refleksi sumbu X</option>
+                                <option value="reflectY">Refleksi sumbu Y</option>
+                                <option value="reflectYX">Refleksi y = x</option>
+                                <option value="reflectYNegX">Refleksi y = -x</option>
+                                <option value="reflectOrigin">Refleksi titik (0,0)</option>
+                                <option value="reflectPoint">Refleksi titik (a,b)</option>
+                                <option value="reflectLineX">Refleksi garis x = h</option>
+                                <option value="reflectLineY">Refleksi garis y = k</option>
+                            </optgroup>
+
+                            <optgroup label="➡️ Translasi (Pergeseran)">
+                                <option value="translation">Translasi</option>
+                            </optgroup>
+
+                            <optgroup label="🔍 Dilatasi (Perbesaran/Pengecilan)">
+                                <option value="dilatationOrigin">Dilatasi pusat (0,0)</option>
+                                <option value="dilatationPoint">Dilatasi pusat (a,b)</option>
+                            </optgroup>
+
+                            <optgroup label="🔄 Rotasi (Perputaran)">
+                                <option value="rotation90Origin">Rotasi 90° pusat (0,0)</option>
+                                <option value="rotation180Origin">Rotasi 180° pusat (0,0)</option>
+                                <option value="rotation270Origin">Rotasi 270° pusat (0,0)</option>
+                                <option value="rotationPoint">Rotasi pusat (a,b)</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <div id="translationParams" class="param-inputs">
+                        <label>Pergeseran (a,b)</label>
+                        <div class="points-input">
+                            <input type="number" id="transA" placeholder="a" value="3">
+                            <input type="number" id="transB" placeholder="b" value="2">
+                        </div>
+                    </div>
+
+                    <div id="pointParams" class="param-inputs">
+                        <label>Titik Pusat (a,b)</label>
+                        <div class="points-input">
+                            <input type="number" id="pointA" placeholder="a" value="0">
+                            <input type="number" id="pointB" placeholder="b" value="0">
+                        </div>
+                    </div>
+
+                    <div id="lineXParams" class="param-inputs">
+                        <label>Garis x = h</label>
+                        <input type="number" id="lineH" value="2">
+                    </div>
+
+                    <div id="lineYParams" class="param-inputs">
+                        <label>Garis y = k</label>
+                        <input type="number" id="lineK" value="2">
+                    </div>
+
+                    <div id="dilatationParams" class="param-inputs">
+                        <label>Faktor Skala (k)</label>
+                        <input type="number" id="scaleFactor" step="0.1" value="2">
+                        <small style="color: #666; font-size: 12px;">k > 1: Pembesaran, 0 < k < 1: Pengecilan</small>
+                    </div>
+
+                    <div id="rotationParams" class="param-inputs">
+                        <label>Sudut Rotasi (derajat)</label>
+                        <input type="number" id="rotationAngle" value="90">
+                        <small style="color: #666; font-size: 12px;">Positif: Berlawanan jarum jam</small>
+                    </div>
+
+                    <button class="primary-btn" onclick="applyTransformation()">🚀 Terapkan Transformasi</button>
+                </div>
+
+                <div id="resultBox" class="result-box" style="display: none;">
+                    <h4>📊 Hasil Transformasi</h4>
+                    <div id="resultContent" class="result-content"></div>
+                </div>
+
+            </div>
+
+            <div class="canvas-area">
+                <div class="canvas-controls">
+                    <div class="zoom-control">
+                        <button class="zoom-btn" onclick="zoomOut()" title="Zoom Out">−</button>
+                        <div class="zoom-level" id="zoomLevel">100%</div>
+                        <button class="zoom-btn" onclick="zoomIn()" title="Zoom In">+</button>
+                        <button class="zoom-btn" onclick="resetZoom()" title="Reset Zoom">⟲</button>
+                    </div>
+                    
+                    <button class="action-btn" onclick="downloadCanvas()">
+                        💾 Download Gambar
+                    </button>
+                    
+                    <button class="action-btn secondary" onclick="toggleAnimation()">
+                        <span id="animToggle">▶️ Animasi</span>
+                    </button>
+                    
+                    <button class="action-btn danger" onclick="resetAll()">
+                        🔄 Reset Semua
+                    </button>
+                </div>
+
+                <div class="canvas-container" id="canvasContainer">
+                    <canvas id="canvas" width="1000" height="800"></canvas>
+                    <div class="loading" id="loading">⏳ Memproses...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const canvasContainer = document.getElementById('canvasContainer');
+
+        let originalPoints = [];
+        let transformedPoints = [];
+        let zoomLevel = 1;
+        let offsetX = 0;
+        let offsetY = 0;
+        let isDragging = false;
+        let lastX = 0;
+        let lastY = 0;
+        let animationEnabled = false;
+        let animationProgress = 0;
+
+        // Pan functionality
+        canvasContainer.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
+        });
+
+        canvasContainer.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                const deltaX = e.clientX - lastX;
+                const deltaY = e.clientY - lastY;
+                offsetX += deltaX;
+                offsetY += deltaY;
+                lastX = e.clientX;
+                lastY = e.clientY;
+                redraw();
+            }
+        });
+
+        canvasContainer.addEventListener('mouseup', () => {
+            isDragging = false;
+        });
+
+        canvasContainer.addEventListener('mouseleave', () => {
+            isDragging = false;
+        });
+
+        // Zoom with mouse wheel
+        canvasContainer.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const delta = e.deltaY > 0 ? 0.9 : 1.1;
+            const newZoom = zoomLevel * delta;
+            if (newZoom >= 0.3 && newZoom <= 5) {
+                zoomLevel = newZoom;
+                updateZoomDisplay();
+                redraw();
+            }
+        });
+
+        // Handle transform type change
+        document.getElementById('transformType').addEventListener('change', function() {
+            document.querySelectorAll('.param-inputs').forEach(el => el.classList.remove('active'));
+            
+            const type = this.value;
+            if (type === 'translation') {
+                document.getElementById('translationParams').classList.add('active');
+            } else if (type === 'reflectPoint' || type === 'dilatationPoint' || type === 'rotationPoint') {
+                document.getElementById('pointParams').classList.add('active');
+            } else if (type === 'reflectLineX') {
+                document.getElementById('lineXParams').classList.add('active');
+            } else if (type === 'reflectLineY') {
+                document.getElementById('lineYParams').classList.add('active');
+            }
+            
+            if (type.includes('dilatation')) {
+                document.getElementById('dilatationParams').classList.add('active');
+            }
+            
+            if (type === 'rotationPoint') {
+                document.getElementById('rotationParams').classList.add('active');
+            }
+        });
+
+        function zoomIn() {
+            if (zoomLevel < 5) {
+                zoomLevel *= 1.2;
+                updateZoomDisplay();
+                redraw();
+            }
+        }
+
+        function zoomOut() {
+            if (zoomLevel > 0.3) {
+                zoomLevel *= 0.8;
+                updateZoomDisplay();
+                redraw();
+            }
+        }
+
+        function resetZoom() {
+            zoomLevel = 1;
+            offsetX = 0;
+            offsetY = 0;
+            updateZoomDisplay();
+            redraw();
+        }
+
+        function updateZoomDisplay() {
+            document.getElementById('zoomLevel').textContent = Math.round(zoomLevel * 100) + '%';
+        }
+
+        function toggleAnimation() {
+            animationEnabled = !animationEnabled;
+            document.getElementById('animToggle').textContent = animationEnabled ? '⏸️ Stop' : '▶️ Animasi';
+            if (animationEnabled) {
+                animateTransformation();
+            }
+        }
+
+        function animateTransformation() {
+            if (!animationEnabled || !originalPoints.length || !transformedPoints.length) return;
+            
+            animationProgress += 0.02;
+            if (animationProgress >= 1) {
+                animationProgress = 0;
+            }
+            
+            drawGrid();
+            drawPoints(originalPoints, "#3b82f6", "A", 1);
+            
+            const interpolatedPoints = originalPoints.map((p, i) => ({
+                x: p.x + (transformedPoints[i].x - p.x) * animationProgress,
+                y: p.y + (transformedPoints[i].y - p.y) * animationProgress
+            }));
+            
+            drawPoints(interpolatedPoints, "#ef4444", "A'", 0.7);
+            
+            if (animationEnabled) {
+                requestAnimationFrame(animateTransformation);
+            }
+        }
+
+        function downloadCanvas() {
+            const link = document.createElement('a');
+            link.download = 'transformasi-geometri.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        function resetAll() {
+            originalPoints = [];
+            transformedPoints = [];
+            zoomLevel = 1;
+            offsetX = 0;
+            offsetY = 0;
+            animationEnabled = false;
+            document.getElementById('animToggle').textContent = '▶️ Animasi';
+            document.getElementById('pointsInput').value = '(2,3), (5,3), (5,6), (2,6)';
+            document.getElementById('transformType').value = '';
+            document.getElementById('resultBox').style.display = 'none';
+            updateZoomDisplay();
+            drawGrid();
+        }
+
+        function drawGrid() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const baseScale = 30 * zoomLevel;
+            const centerX = canvas.width / 2 + offsetX;
+            const centerY = canvas.height / 2 + offsetY;
+
+            // Grid lines
+            ctx.strokeStyle = "#e8e8e8";
+            ctx.lineWidth = 1;
+
+            const gridSpacing = baseScale;
+            const startX = (centerX % gridSpacing) - gridSpacing;
+            const startY = (centerY % gridSpacing) - gridSpacing;
+
+            for (let x = startX; x <= canvas.width; x += gridSpacing) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+
+            for (let y = startY; y <= canvas.height; y += gridSpacing) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+
+            // Axes
+            ctx.strokeStyle = "#333";
+            ctx.lineWidth = 2;
+
+            ctx.beginPath();
+            ctx.moveTo(centerX, 0);
+            ctx.lineTo(centerX, canvas.height);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(0, centerY);
+            ctx.lineTo(canvas.width, centerY);
+            ctx.stroke();
+
+            // Axes arrows
+            ctx.fillStyle = "#333";
+            ctx.beginPath();
+            ctx.moveTo(canvas.width - 10, centerY - 5);
+            ctx.lineTo(canvas.width, centerY);
+            ctx.lineTo(canvas.width - 10, centerY + 5);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(centerX - 5, 10);
+            ctx.lineTo(centerX, 0);
+            ctx.lineTo(centerX + 5, 10);
+            ctx.fill();
+
+            // Labels
+            ctx.fillStyle = "#333";
+            ctx.font = `${Math.max(12, 12 * Math.min(zoomLevel, 1.5))}px Arial`;
+
+            const labelStep = zoomLevel < 0.5 ? 2 : 1;
+            const numSteps = Math.floor(canvas.width / (2 * baseScale));
+
+            for (let i = -numSteps; i <= numSteps; i += labelStep) {
+                if (i === 0) continue;
+                
+                const x = centerX + i * baseScale;
+                if (x >= 0 && x <= canvas.width) {
+                    ctx.fillText(i.toString(), x - 5, centerY + 18);
+                }
+                
+                const y = centerY - i * baseScale;
+                if (y >= 0 && y <= canvas.height) {
+                    ctx.fillText(i.toString(), centerX + 8, y + 5);
+                }
+            }
+
+            ctx.fillText("0", centerX + 5, centerY - 5);
+            ctx.fillText("x", canvas.width - 20, centerY + 20);
+            ctx.fillText("y", centerX + 10, 20);
+        }
+
+        function toCanvasCoords(x, y) {
+            const baseScale = 30 * zoomLevel;
+            const centerX = canvas.width / 2 + offsetX;
+            const centerY = canvas.height / 2 + offsetY;
+            return { 
+                x: centerX + x * baseScale, 
+                y: centerY - y * baseScale 
+            };
+        }
+
+        function parsePoints(input) {
+            const regex = /\((-?\d+\.?\d*),\s*(-?\d+\.?\d*)\)/g;
+            let points = [], match;
+            while ((match = regex.exec(input)) !== null) {
+                points.push({ 
+                    x: parseFloat(match[1]), 
+                    y: parseFloat(match[2]) 
+                });
+            }
+            return points;
+        }
+
+        function drawPoints(points, color, label, opacity = 1) {
+            if (!points.length) return;
+
+            ctx.globalAlpha = opacity;
+            ctx.fillStyle = color;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2 * Math.min(zoomLevel, 1.5);
+
+            // Draw polygon
+            if (points.length > 1) {
+                ctx.beginPath();
+                let c = toCanvasCoords(points[0].x, points[0].y);
+                ctx.moveTo(c.x, c.y);
+                for (let i = 1; i < points.length; i++) {
+                    c = toCanvasCoords(points[i].x, points[i].y);
+                    ctx.lineTo(c.x, c.y);
+                }
+                ctx.closePath();
+                ctx.stroke();
+                
+                // Fill with transparency
+                ctx.globalAlpha = opacity * 0.2;
+                ctx.fill();
+                ctx.globalAlpha = opacity;
+            }
+
+            // Draw points
+            points.forEach((p, i) => {
+                const c = toCanvasCoords(p.x, p.y);
+                ctx.beginPath();
+                ctx.arc(c.x, c.y, 5 * Math.min(zoomLevel, 1.5), 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.font = `bold ${Math.max(13, 13 * Math.min(zoomLevel, 1.5))}px Arial`;
+                ctx.fillText(`${label}${i + 1}(${p.x.toFixed(1)},${p.y.toFixed(1)})`, c.x + 10, c.y - 10);
+            });
+
+            ctx.globalAlpha = 1;
+        }
+
+        function redraw() {
+            drawGrid();
+            if (originalPoints.length) {
+                drawPoints(originalPoints, "#3b82f6", "A");
+            }
+            if (transformedPoints.length) {
+                drawPoints(transformedPoints, "#ef4444", "A'");
+            }
+        }
+
+        function showResult(type) {
+            const resultBox = document.getElementById('resultBox');
+            const resultContent = document.getElementById('resultContent');
+            
+            let html = '<div style="margin-bottom: 10px;"><strong>Titik Awal:</strong><br>';
+            originalPoints.forEach((p, i) => {
+                html += `A${i + 1}(${p.x}, ${p.y}) `;
+            });
+            html += '</div>';
+            
+            html += '<div style="margin-bottom: 10px;"><strong>Titik Hasil:</strong><br>';
+            transformedPoints.forEach((p, i) => {
+                html += `A'${i + 1}(${p.x.toFixed(2)}, ${p.y.toFixed(2)}) `;
+            });
+            html += '</div>';
+            
+            html += `<div style="margin-top: 15px; padding-top: 15px; border-top: 2px solid #667eea;"><strong>Jenis Transformasi:</strong> ${getTransformationName(type)}</div>`;
+            
+            resultContent.innerHTML = html;
+            resultBox.style.display = 'block';
+        }
+
+        function getTransformationName(type) {
+            const names = {
+                'reflectX': 'Refleksi terhadap sumbu X',
+                'reflectY': 'Refleksi terhadap sumbu Y',
+                'reflectYX': 'Refleksi terhadap garis y = x',
+                'reflectYNegX': 'Refleksi terhadap garis y = -x',
+                'reflectOrigin': 'Refleksi terhadap titik pusat (0,0)',
+                'reflectPoint': 'Refleksi terhadap titik',
+                'reflectLineX': 'Refleksi terhadap garis vertikal',
+                'reflectLineY': 'Refleksi terhadap garis horizontal',
+                'translation': 'Translasi (Pergeseran)',
+                'dilatationOrigin': 'Dilatasi dengan pusat (0,0)',
+                'dilatationPoint': 'Dilatasi dengan pusat titik',
+                'rotation90Origin': 'Rotasi 90° dengan pusat (0,0)',
+                'rotation180Origin': 'Rotasi 180° dengan pusat (0,0)',
+                'rotation270Origin': 'Rotasi 270° dengan pusat (0,0)',
+                'rotationPoint': 'Rotasi dengan pusat titik'
+            };
+            return names[type] || type;
+        }
+
+        function applyTransformation() {
+            const input = document.getElementById('pointsInput').value;
+            const type = document.getElementById('transformType').value;
+
+            if (!input || !type) {
+                alert("⚠️ Mohon lengkapi input titik dan pilih jenis transformasi!");
+                return;
+            }
+
+            document.getElementById('loading').style.display = 'block';
+
+            setTimeout(() => {
+                originalPoints = parsePoints(input);
+                
+                if (originalPoints.length === 0) {
+                    alert("⚠️ Format titik tidak valid! Contoh: (2,3), (4,5)");
+                    document.getElementById('loading').style.display = 'none';
+                    return;
+                }
+
+                transformedPoints = [];
+
+                let a, b, h, k, scale, angle;
+
+                try {
+                    switch (type) {
+                        case "reflectX": 
+                            transformedPoints = originalPoints.map(p => ({ x: p.x, y: -p.y })); 
+                            break;
+                        
+                        case "reflectY": 
+                            transformedPoints = originalPoints.map(p => ({ x: -p.x, y: p.y })); 
+                            break;
+                        
+                        case "reflectYX": 
+                            transformedPoints = originalPoints.map(p => ({ x: p.y, y: p.x })); 
+                            break;
+                        
+                        case "reflectYNegX": 
+                            transformedPoints = originalPoints.map(p => ({ x: -p.y, y: -p.x })); 
+                            break;
+                        
+                        case "reflectOrigin": 
+                            transformedPoints = originalPoints.map(p => ({ x: -p.x, y: -p.y })); 
+                            break;
+
+                        case "reflectPoint":
+                            a = parseFloat(document.getElementById('pointA').value);
+                            b = parseFloat(document.getElementById('pointB').value);
+                            if (isNaN(a) || isNaN(b)) throw new Error("Masukkan nilai titik yang valid!");
+                            transformedPoints = originalPoints.map(p => ({ 
+                                x: 2 * a - p.x, 
+                                y: 2 * b - p.y 
+                            }));
+                            break;
+
+                        case "reflectLineX":
+                            h = parseFloat(document.getElementById('lineH').value);
+                            if (isNaN(h)) throw new Error("Masukkan nilai h yang valid!");
+                            transformedPoints = originalPoints.map(p => ({ 
+                                x: 2 * h - p.x, 
+                                y: p.y 
+                            }));
+                            break;
+
+                        case "reflectLineY":
+                            k = parseFloat(document.getElementById('lineK').value);
+                            if (isNaN(k)) throw new Error("Masukkan nilai k yang valid!");
+                            transformedPoints = originalPoints.map(p => ({ 
+                                x: p.x, 
+                                y: 2 * k - p.y 
+                            }));
+                            break;
+
+                        case "translation":
+                            a = parseFloat(document.getElementById('transA').value);
+                            b = parseFloat(document.getElementById('transB').value);
+                            if (isNaN(a) || isNaN(b)) throw new Error("Masukkan nilai translasi yang valid!");
+                            transformedPoints = originalPoints.map(p => ({ 
+                                x: p.x + a, 
+                                y: p.y + b 
+                            }));
+                            break;
+
+                        case "dilatationOrigin":
+                            scale = parseFloat(document.getElementById('scaleFactor').value);
+                            if (isNaN(scale)) throw new Error("Masukkan faktor skala yang valid!");
+                            transformedPoints = originalPoints.map(p => ({ 
+                                x: scale * p.x, 
+                                y: scale * p.y 
+                            }));
+                            break;
+
+                        case "dilatationPoint":
+                            scale = parseFloat(document.getElementById('scaleFactor').value);
+                            a = parseFloat(document.getElementById('pointA').value);
+                            b = parseFloat(document.getElementById('pointB').value);
+                            if (isNaN(scale) || isNaN(a) || isNaN(b)) throw new Error("Masukkan nilai yang valid!");
+                            transformedPoints = originalPoints.map(p => ({
+                                x: scale * (p.x - a) + a,
+                                y: scale * (p.y - b) + b
+                            }));
+                            break;
+
+                        case "rotation90Origin":
+                            transformedPoints = originalPoints.map(p => ({ 
+                                x: -p.y, 
+                                y: p.x 
+                            }));
+                            break;
+
+                        case "rotation180Origin":
+                            transformedPoints = originalPoints.map(p => ({ 
+                                x: -p.x, 
+                                y: -p.y 
+                            }));
+                            break;
+
+                        case "rotation270Origin":
+                            transformedPoints = originalPoints.map(p => ({ 
+                                x: p.y, 
+                                y: -p.x 
+                            }));
+                            break;
+
+                        case "rotationPoint":
+                            angle = parseFloat(document.getElementById('rotationAngle').value) * Math.PI / 180;
+                            a = parseFloat(document.getElementById('pointA').value);
+                            b = parseFloat(document.getElementById('pointB').value);
+                            if (isNaN(angle) || isNaN(a) || isNaN(b)) throw new Error("Masukkan nilai yang valid!");
+                            transformedPoints = originalPoints.map(p => ({
+                                x: a + (p.x - a) * Math.cos(angle) - (p.y - b) * Math.sin(angle),
+                                y: b + (p.x - a) * Math.sin(angle) + (p.y - b) * Math.cos(angle)
+                            }));
+                            break;
+
+                        default:
+                            throw new Error("Pilih jenis transformasi!");
+                    }
+
+                    drawGrid();
+                    drawPoints(originalPoints, "#3b82f6", "A");
+                    drawPoints(transformedPoints, "#ef4444", "A'");
+                    showResult(type);
+
+                } catch (error) {
+                    alert("❌ Error: " + error.message);
+                } finally {
+                    document.getElementById('loading').style.display = 'none';
+                }
+            }, 100);
+        }
+
+        // Initialize
+        drawGrid();
+        updateZoomDisplay();
+    </script>
+</body>
+</html>
